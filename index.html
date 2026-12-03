@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TochkaCombat">
 <meta name="theme-color" content="#0a0a1a">
+<meta name="screen-orientation" content="landscape">
 <title>TochkaCombat 0.01</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -24,25 +25,7 @@ button{
   font-family:inherit;cursor:pointer;outline:none;border:none;background:none;color:#fff;
   touch-action:none;user-select:none;-webkit-user-select:none;
 }
-
-/* ===== ФИКСАЦИЯ LANDSCAPE ===== */
-#app{
-  position:fixed;
-  width:100vw;height:100vh;
-  overflow:hidden;
-  transform-origin:top left;
-}
-@media (orientation: portrait){
-  html,body{width:100vh;height:100vw;}
-  #app{
-    width:100vh;height:100vw;
-    transform:rotate(90deg);
-    transform-origin:top left;
-    left:0;
-    top:100vw;
-  }
-}
-
+#app{position:fixed;inset:0;overflow:hidden;}
 #cv{position:absolute;left:0;top:0;display:block;width:100%;height:100%;}
 .hidden{display:none !important;}
 
@@ -153,32 +136,32 @@ button{
 }
 #closeBtn:active{transform:scale(.88);}
 
-/* ===== КНОПКИ УПРАВЛЕНИЯ ===== */
+/* ===== КНОПКИ УПРАВЛЕНИЯ (уменьшены и прижаты к низу) ===== */
 #controls{position:absolute;inset:0;z-index:30;pointer-events:none;}
 .cgroup{
-  position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(8px,2vh,18px));
+  position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);
   display:flex;gap:clamp(4px,1.2vw,10px);pointer-events:none;
 }
-.cgroup.gl{left:calc(env(safe-area-inset-left,0px) + clamp(6px,2vw,18px));}
-.cgroup.gr{right:calc(env(safe-area-inset-right,0px) + clamp(6px,2vw,18px));}
+.cgroup.gl{left:calc(env(safe-area-inset-left,0px) + clamp(4px,1.5vw,14px));}
+.cgroup.gr{right:calc(env(safe-area-inset-right,0px) + clamp(4px,1.5vw,14px));}
 .cbtn{
   width:clamp(30px,5.5vw,44px);height:clamp(30px,5.5vw,44px);
   flex:0 0 auto;flex-shrink:0;
   border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-size:clamp(13px,3.2vw,20px);line-height:1;
+  font-size:clamp(12px,3vw,20px);line-height:1;
   color:#fff;text-shadow:0 1px 3px #000;
-  background:rgba(20,20,45,.42);
-  border:2px solid rgba(255,255,255,.5);
+  background:rgba(20,20,45,.28);
+  border:2px solid rgba(255,255,255,.45);
   backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
   pointer-events:auto;
   transition:transform .06s ease,background .06s ease,box-shadow .06s ease;
 }
-.cbtn.move {border-color:#8fb4ff;background:rgba(30,60,150,.35);}
-.cbtn.jump {border-color:#c07bff;background:rgba(110,40,190,.42);}
-.cbtn.block{border-color:#3dffa8;background:rgba(10,130,80,.42);}
-.cbtn.punch{border-color:#ffa03c;background:rgba(190,90,10,.42);}
-.cbtn.kick {border-color:#4fb8ff;background:rgba(15,90,180,.42);}
+.cbtn.move {border-color:#8fb4ff;background:rgba(30,60,150,.25);}
+.cbtn.jump {border-color:#c07bff;background:rgba(110,40,190,.30);}
+.cbtn.block{border-color:#3dffa8;background:rgba(10,130,80,.30);}
+.cbtn.punch{border-color:#ffa03c;background:rgba(190,90,10,.30);}
+.cbtn.kick {border-color:#4fb8ff;background:rgba(15,90,180,.30);}
 .cbtn.active{transform:scale(.88);background:rgba(255,255,255,.42);box-shadow:0 0 16px rgba(255,255,255,.55);}
 
 /* ===== БАННЕРЫ ===== */
@@ -328,24 +311,26 @@ const STEP=1000/60;
 
 const input={left:false,right:false,jump:false,block:false,punch:false,kick:false};
 
-function getVirtualSize(){
-  const vw=window.innerWidth, vh=window.innerHeight;
-  if(vh>vw) return {w:vh, h:vw};
-  return {w:vw, h:vh};
+/* ===== ФИКСАЦИЯ LANDSCAPE ===== */
+function lockLandscape(){
+  if(screen.orientation && screen.orientation.lock){
+    screen.orientation.lock('landscape-primary').catch(()=>{});
+  }
 }
 
 function resize(){
   const oldW=W||window.innerWidth, oldH=H||window.innerHeight;
-  const v=getVirtualSize();
-  W=v.w; H=v.h;
+  W=Math.max(240,window.innerWidth);
+  H=Math.max(240,window.innerHeight);
   DPR=Math.min(window.devicePixelRatio||1,2);
 
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   cv.style.width=W+'px';      cv.style.height=H+'px';
   ctx.setTransform(DPR,0,0,DPR,0,0);
 
-  groundY = H - H*0.30;
-  figH    = H*0.25;
+  // Подняли поле боя ещё выше: земля на 35% от низа (было 27%)
+  groundY = H - H*0.35;
+  figH    = H*0.22;
   figW    = figH*0.5;
 
   buildBackground();
@@ -360,8 +345,8 @@ function resize(){
   }
 }
 window.addEventListener('resize',resize);
-window.addEventListener('orientationchange',()=>setTimeout(resize,200));
-window.addEventListener('load',()=>setTimeout(resize,120));
+window.addEventListener('orientationchange',()=>{setTimeout(resize,200);lockLandscape();});
+window.addEventListener('load',()=>{setTimeout(resize,120);lockLandscape();});
 if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>setTimeout(resize,60));
 
 function buildBackground(){
@@ -859,11 +844,7 @@ function startGame(){
   controls.classList.remove('hidden');
   closeBtn.classList.remove('hidden');
   showBanner('FIGHT!',1500,false);
-  try{
-    if(screen.orientation && screen.orientation.lock){
-      screen.orientation.lock('landscape').catch(()=>{});
-    }
-  }catch(e){}
+  lockLandscape();
 }
 function restart(){
   initFight();
@@ -972,6 +953,7 @@ document.addEventListener('visibilitychange',()=>{ last=performance.now(); acc=0
 resize();
 player=makeFighter(W*0.15,true);
 enemy =makeFighter(W*0.75,false);
+lockLandscape();
 requestAnimationFrame(loop);
 
 })();
