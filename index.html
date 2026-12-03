@@ -230,44 +230,6 @@ button{
   transition:transform .08s;
 }
 #menuBtn:active{transform:scale(.94);}
-
-/* ===== ОВЕРЛЕЙ ПОВЕРНИТЕ УСТРОЙСТВО ===== */
-#rotateOverlay{
-  position:fixed;inset:0;z-index:9999;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  background:radial-gradient(circle at 50% 40%, #1a1040 0%, #0a0a1a 100%);
-  color:#ffcc00;font-family:Impact,"Arial Black",sans-serif;
-  text-align:center;padding:20px;
-}
-#rotateOverlay .icon{
-  font-size:clamp(48px,14vw,80px);
-  animation:rotateHint 2s ease-in-out infinite;
-  filter:drop-shadow(0 0 14px rgba(255,170,0,.7));
-}
-@keyframes rotateHint{
-  0%,100%{transform:rotate(0deg)}
-  25%{transform:rotate(-90deg)}
-  50%{transform:rotate(-90deg)}
-  75%{transform:rotate(0deg)}
-}
-#rotateOverlay .text{
-  font-size:clamp(16px,4.5vw,26px);letter-spacing:2px;
-  text-shadow:0 0 12px rgba(255,170,0,.7);
-}
-#rotateOverlay .sub{
-  font-family:"Trebuchet MS",Arial,sans-serif;
-  font-size:clamp(10px,2.6vw,14px);color:#8a8aaa;margin-top:4px;
-}
-
-/* В портретной ориентации — блокируем всё, показываем оверлей */
-@media (orientation:portrait){
-  #app > *:not(#rotateOverlay){ display:none !important; }
-  #rotateOverlay{ display:flex !important; }
-}
-/* В landscape — оверлей скрыт */
-@media (orientation:landscape){
-  #rotateOverlay{ display:none !important; }
-}
 </style>
 </head>
 <body>
@@ -326,24 +288,12 @@ button{
     <button id="startBtn" class="bigBtn">⚔ НАЧАТЬ БОЙ ⚔</button>
     <div id="hint">Клавиатура: A/D или ←/→ — движение, W/↑ — прыжок, S/↓ — блок, F — рука, G — нога</div>
   </div>
-
-  <!-- ===== Оверлей "поверните устройство" ===== -->
-  <div id="rotateOverlay">
-    <div class="icon">📱</div>
-    <div class="text">ПОВЕРНИТЕ УСТРОЙСТВО</div>
-    <div class="sub">Игра работает только в горизонтальной ориентации</div>
-  </div>
 </div>
 
 <script>
 (function(){
 'use strict';
 
-/* ============================================================
-   TochkaCombat 0.01 — единый игровой модуль
-   ============================================================ */
-
-/* ---------- DOM ---------- */
 const $ = id => document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
 const startScreen=$('startScreen'), startBtn=$('startBtn');
@@ -353,24 +303,18 @@ const banner=$('banner'), comboEl=$('combo');
 const winScreen=$('winScreen'), winTitle=$('winTitle'), winInfo=$('winInfo');
 const restartBtn=$('restartBtn'), menuBtn=$('menuBtn');
 
-/* ---------- Размеры / метрики ---------- */
 let W=0,H=0,DPR=1,groundY=0,figH=0,figW=0;
 const bg=document.createElement('canvas'), bgc=bg.getContext('2d');
 const PAD=10;
 
-/* ---------- Состояние ---------- */
 let state='menu';
 let timeLeft=99, frameCount=0, screenShake=0;
 let particles=[], player=null, enemy=null;
 let lastHpP=-1,lastHpE=-1,lastTime=-1;
 const STEP=1000/60;
 
-/* ---------- Ввод игрока ---------- */
 const input={left:false,right:false,jump:false,block:false,punch:false,kick:false};
 
-/* ============================================================
-   RESIZE
-   ============================================================ */
 function resize(){
   const oldW=W||window.innerWidth, oldH=H||window.innerHeight;
   W=Math.max(240,window.innerWidth);
@@ -401,9 +345,6 @@ window.addEventListener('orientationchange',()=>setTimeout(resize,200));
 window.addEventListener('load',()=>setTimeout(resize,120));
 if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>setTimeout(resize,60));
 
-/* ============================================================
-   ФОН
-   ============================================================ */
 function buildBackground(){
   bg.width=Math.round((W+PAD*2)*DPR);
   bg.height=Math.round((H+PAD*2)*DPR);
@@ -486,9 +427,6 @@ function buildBackground(){
   bgc.restore();
 }
 
-/* ============================================================
-   БОЙЦЫ
-   ============================================================ */
 function makeFighter(x,isPlayer){
   return{
     x:x, y:groundY, vy:0, kb:0,
@@ -562,7 +500,6 @@ function updateFighter(f,o,inp){
   clampX(f);
 }
 
-/* ---------- Попадания ---------- */
 function checkHit(a,d){
   const at=a.attack;
   if(!at||at.hit) return;
@@ -602,7 +539,6 @@ function checkHit(a,d){
   }
 }
 
-/* ---------- Частицы ---------- */
 function sparks(x,y,n,color){
   const s=Math.max(.6,Math.min(1.7,H/500));
   for(let i=0;i<n;i++){
@@ -626,9 +562,6 @@ function updateEffects(){
   if(screenShake>0){ screenShake*=0.85; if(screenShake<0.2) screenShake=0; }
 }
 
-/* ============================================================
-   AI ПРОТИВНИК
-   ============================================================ */
 function aiInput(f,p){
   const inp={left:false,right:false,jump:false,block:false,punch:false,kick:false};
   const dist=Math.abs(p.x-f.x);
@@ -661,9 +594,6 @@ function aiInput(f,p){
   return inp;
 }
 
-/* ============================================================
-   ИГРОВОЙ ШАГ
-   ============================================================ */
 function step(){
   frameCount++;
 
@@ -690,9 +620,6 @@ function step(){
   if(player.hp<=0||enemy.hp<=0) finish('ko');
 }
 
-/* ============================================================
-   HUD
-   ============================================================ */
 function updateHUD(){
   if(player.hp!==lastHpP){
     lastHpP=player.hp;
@@ -711,7 +638,6 @@ function updateHUD(){
   }
 }
 
-/* ---------- Баннеры ---------- */
 let bannerTO=null, comboTO=null;
 function showBanner(text,ms,ko){
   clearTimeout(bannerTO);
@@ -728,9 +654,6 @@ function showCombo(n){
   comboTO=setTimeout(()=>comboEl.classList.remove('show'),800);
 }
 
-/* ============================================================
-   РЕНДЕР БОЙЦА
-   ============================================================ */
 function rr(c,x,y,w,h,r){
   r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);
   c.beginPath();
@@ -858,9 +781,6 @@ function drawFighter(f,time){
   ctx.restore();
 }
 
-/* ============================================================
-   ОБЩИЙ РЕНДЕР
-   ============================================================ */
 function draw(time){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
@@ -885,9 +805,6 @@ function draw(time){
   ctx.restore();
 }
 
-/* ============================================================
-   ИГРОВОЙ ЦИКЛ
-   ============================================================ */
 let last=performance.now(), acc=0;
 function loop(now){
   requestAnimationFrame(loop);
@@ -903,9 +820,6 @@ function loop(now){
   draw(now);
 }
 
-/* ============================================================
-   УПРАВЛЕНИЕ БОЕМ
-   ============================================================ */
 function initFight(){
   resize();
   player=makeFighter(W*0.15,true);
@@ -963,9 +877,6 @@ function finish(reason){
   },900);
 }
 
-/* ============================================================
-   ВВОД: КНОПКИ
-   ============================================================ */
 function press(k,on){
   if(k==='jump'){ if(on){ input.jump=true; if(player) player.jumpBuf=6; } else input.jump=false; return; }
   input[k]=on;
@@ -992,7 +903,6 @@ function onTap(el,fn){
   el.addEventListener('touchstart',e=>{ e.preventDefault(); },{passive:false});
 }
 
-/* ---------- Клавиатура ---------- */
 const keyMap={
   'a':'left','arrowleft':'left',
   'd':'right','arrowright':'right',
@@ -1016,15 +926,11 @@ window.addEventListener('keyup',e=>{
 },{passive:false});
 window.addEventListener('blur',()=>{ for(const k in input) input[k]=false; });
 
-/* ---------- UI-кнопки ---------- */
 onTap(startBtn,startGame);
 onTap(restartBtn,restart);
 onTap(menuBtn,toMenu);
 onTap(closeBtn,()=>{ if(confirm('Закрыть игру?')) location.reload(); });
 
-/* ============================================================
-   ГЛОБАЛЬНЫЙ ЗАПРЕТ СКРОЛЛА / ЗУМА / ВЫДЕЛЕНИЯ
-   ============================================================ */
 ['touchstart','touchmove','touchend','touchcancel'].forEach(ev=>{
   document.addEventListener(ev,e=>{
     if(e.cancelable) e.preventDefault();
@@ -1039,9 +945,6 @@ document.addEventListener('dragstart',e=>e.preventDefault());
 window.addEventListener('scroll',()=>{ if(window.scrollY!==0) window.scrollTo(0,0); },{passive:true});
 document.addEventListener('visibilitychange',()=>{ last=performance.now(); acc=0; });
 
-/* ============================================================
-   СТАРТ
-   ============================================================ */
 resize();
 player=makeFighter(W*0.15,true);
 enemy =makeFighter(W*0.75,false);
