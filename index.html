@@ -151,20 +151,20 @@ button{
 }
 #closeBtn:active{transform:scale(.88);}
 
-/* ===== КНОПКИ УПРАВЛЕНИЯ ===== */
+/* ===== КНОПКИ УПРАВЛЕНИЯ (уменьшены и подняты) ===== */
 #controls{position:absolute;inset:0;z-index:30;pointer-events:none;}
 .cgroup{
-  position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(5px,2vh,16px));
-  display:flex;gap:clamp(5px,1.4vw,11px);pointer-events:none;
+  position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(8px,2vh,18px));
+  display:flex;gap:clamp(4px,1.2vw,10px);pointer-events:none;
 }
 .cgroup.gl{left:calc(env(safe-area-inset-left,0px) + clamp(6px,2vw,18px));}
 .cgroup.gr{right:calc(env(safe-area-inset-right,0px) + clamp(6px,2vw,18px));}
 .cbtn{
-  width:clamp(38px,8vw,56px);height:clamp(38px,8vw,56px);
+  width:clamp(30px,5.5vw,44px);height:clamp(30px,5.5vw,44px);
   flex:0 0 auto;flex-shrink:0;
   border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-size:clamp(15px,3.6vw,24px);line-height:1;
+  font-size:clamp(13px,3.2vw,20px);line-height:1;
   color:#fff;text-shadow:0 1px 3px #000;
   background:rgba(20,20,45,.42);
   border:2px solid rgba(255,255,255,.5);
@@ -329,7 +329,6 @@ const input={left:false,right:false,jump:false,block:false,punch:false,kick:fals
 /* ===== ОПРЕДЕЛЕНИЕ ВИРТУАЛЬНЫХ РАЗМЕРОВ (landscape) ===== */
 function getVirtualSize(){
   const vw=window.innerWidth, vh=window.innerHeight;
-  // Если портрет — меняем местами, т.к. #app повёрнут на 90°
   if(vh>vw) return {w:vh, h:vw};
   return {w:vw, h:vh};
 }
@@ -344,8 +343,8 @@ function resize(){
   cv.style.width=W+'px';      cv.style.height=H+'px';
   ctx.setTransform(DPR,0,0,DPR,0,0);
 
-  // Подняли поле боя: земля на 27% от низа (было 12%)
-  groundY = H - H*0.27;
+  // Поле боя поднято: земля на 30% от низа
+  groundY = H - H*0.30;
   figH    = H*0.25;
   figW    = figH*0.5;
 
@@ -860,7 +859,6 @@ function startGame(){
   controls.classList.remove('hidden');
   closeBtn.classList.remove('hidden');
   showBanner('FIGHT!',1500,false);
-  // Попытка зафиксировать landscape (Android)
   try{
     if(screen.orientation && screen.orientation.lock){
       screen.orientation.lock('landscape').catch(()=>{});
