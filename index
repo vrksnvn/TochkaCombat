@@ -1,557 +1,572 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MK3 Fighter</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            -khtml-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            position: fixed;
-            touch-action: none;
-        }
-
-        body {
-            background: #000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Arial Black', sans-serif;
-        }
-
-        #gameContainer {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            max-width: 100%;
-            max-height: 100%;
-            overflow: hidden;
-        }
-
-        #gameCanvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(to bottom, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-        }
-
-        #closeButton {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            width: 40px;
-            height: 40px;
-            background: rgba(255, 0, 0, 0.8);
-            border: 2px solid #fff;
-            border-radius: 50%;
-            color: #fff;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
-        }
-
-        #closeButton:active {
-            background: rgba(200, 0, 0, 0.9);
-            transform: scale(0.95);
-        }
-
-        #hud {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        .healthBar {
-            width: 35%;
-            height: 30px;
-            background: rgba(0, 0, 0, 0.7);
-            border: 3px solid #fff;
-            border-radius: 5px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .healthFill {
-            height: 100%;
-            background: linear-gradient(to right, #ff0000, #ff6600);
-            transition: width 0.3s;
-        }
-
-        .playerName {
-            color: #fff;
-            font-size: 18px;
-            text-shadow: 2px 2px 4px #000;
-            margin-bottom: 5px;
-        }
-
-        #controls {
-            position: absolute;
-            bottom: 20px;
-            left: 0;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            padding: 0 20px;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        .controlGroup {
-            display: flex;
-            gap: 10px;
-            pointer-events: auto;
-        }
-
-        .controlButton {
-            width: 70px;
-            height: 70px;
-            background: rgba(255, 255, 255, 0.3);
-            border: 3px solid #fff;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            color: #fff;
-            font-weight: bold;
-            text-shadow: 2px 2px 4px #000;
-            touch-action: none;
-        }
-
-        .controlButton:active {
-            background: rgba(255, 255, 255, 0.6);
-            transform: scale(0.95);
-        }
-
-        #gameOver {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.9);
-            padding: 40px;
-            border: 4px solid #ff0000;
-            border-radius: 10px;
-            text-align: center;
-            display: none;
-            z-index: 2000;
-        }
-
-        #gameOver h1 {
-            color: #ff0000;
-            font-size: 48px;
-            margin-bottom: 20px;
-            text-shadow: 0 0 10px #ff0000;
-        }
-
-        #restartButton {
-            padding: 15px 40px;
-            font-size: 24px;
-            background: #ff0000;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            margin-top: 20px;
-        }
-
-        #restartButton:active {
-            background: #cc0000;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>MK3 Fighter</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;position:fixed;touch-action:none;background:#000}
+body{display:flex;justify-content:center;align-items:center;font-family:'Arial Black',Arial,sans-serif}
+#gameContainer{position:relative;width:100vw;height:100vh;overflow:hidden}
+#gameCanvas{display:block;width:100%;height:100%}
+#closeBtn{position:absolute;top:8px;right:8px;width:36px;height:36px;background:rgba(220,30,30,0.85);border:2px solid #fff;border-radius:50%;color:#fff;font-size:22px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1000;line-height:1}
+#closeBtn:active{background:rgba(180,0,0,1);transform:scale(0.92)}
+#hud{position:absolute;top:8px;left:10px;right:50px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:100}
+.hb-wrap{width:42%}
+.pname{color:#fff;font-size:13px;text-shadow:2px 2px 3px #000;margin-bottom:3px;letter-spacing:1px}
+.hb{width:100%;height:22px;background:rgba(0,0,0,0.75);border:2px solid #fff;border-radius:3px;overflow:hidden}
+.hf{height:100%;transition:width 0.25s}
+#hf1{background:linear-gradient(90deg,#ff2200,#ff8800);width:100%}
+#hf2{background:linear-gradient(90deg,#ff2200,#ff8800);width:100%}
+#timer{color:#ffcc00;font-size:28px;text-shadow:2px 2px 4px #000;min-width:50px;text-align:center}
+#controls{position:absolute;bottom:15px;left:0;width:100%;display:flex;justify-content:space-between;padding:0 15px;pointer-events:none;z-index:100}
+.cg{display:flex;gap:8px;pointer-events:auto;align-items:flex-end}
+.cb{width:62px;height:62px;background:rgba(255,255,255,0.25);border:3px solid rgba(255,255,255,0.8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;text-shadow:1px 1px 3px #000;touch-action:none;cursor:pointer}
+.cb:active,.cb.pressed{background:rgba(255,255,255,0.55);transform:scale(0.92)}
+.cb.big{width:72px;height:72px;font-size:30px}
+.cb.punch{background:rgba(255,100,50,0.4);border-color:#ff6633}
+.cb.kick{background:rgba(50,150,255,0.4);border-color:#3399ff}
+.cb.block{background:rgba(50,255,100,0.3);border-color:#33ff66}
+.cb.jump{background:rgba(200,50,255,0.3);border-color:#cc33ff}
+#gameOver{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.92);padding:30px 40px;border:4px solid #ff0000;border-radius:12px;text-align:center;display:none;z-index:2000}
+#gameOver h1{color:#ff0000;font-size:36px;margin-bottom:10px;text-shadow:0 0 15px #ff0000}
+#gameOver p{color:#fff;font-size:18px;margin-bottom:15px}
+#restartBtn{padding:12px 35px;font-size:20px;background:#ff0000;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:bold}
+#restartBtn:active{background:#cc0000}
+#roundText{position:absolute;top:35%;left:50%;transform:translate(-50%,-50%);color:#ffcc00;font-size:48px;text-shadow:0 0 20px #ff6600,3px 3px 6px #000;display:none;z-index:500;pointer-events:none;letter-spacing:3px}
+</style>
 </head>
 <body>
-    <div id="gameContainer">
-        <button id="closeButton">×</button>
-        
-        <canvas id="gameCanvas"></canvas>
-        
-        <div id="hud">
-            <div>
-                <div class="playerName">ИГРОК 1</div>
-                <div class="healthBar">
-                    <div class="healthFill" id="health1" style="width: 100%"></div>
-                </div>
-            </div>
-            <div style="text-align: right;">
-                <div class="playerName">ИГРОК 2</div>
-                <div class="healthBar">
-                    <div class="healthFill" id="health2" style="width: 100%"></div>
-                </div>
-            </div>
-        </div>
+<div id="gameContainer">
+<button id="closeBtn">×</button>
+<canvas id="gameCanvas"></canvas>
 
-        <div id="controls">
-            <div class="controlGroup">
-                <button class="controlButton" id="left1">◀</button>
-                <button class="controlButton" id="right1">▶</button>
-            </div>
-            <div class="controlGroup">
-                <button class="controlButton" id="punch1">👊</button>
-                <button class="controlButton" id="kick1">🦵</button>
-                <button class="controlButton" id="block1">🛡️</button>
-            </div>
-        </div>
+<div id="hud">
+<div class="hb-wrap">
+<div class="pname">🔵 ИГРОК</div>
+<div class="hb"><div class="hf" id="hf1"></div></div>
+</div>
+<div id="timer">99</div>
+<div class="hb-wrap" style="text-align:right">
+<div class="pname">🔴 КОМПУТЕР</div>
+<div class="hb"><div class="hf" id="hf2"></div></div>
+</div>
+</div>
 
-        <div id="gameOver">
-            <h1 id="winnerText">ПОБЕДА!</h1>
-            <button id="restartButton">ЗАНОВО</button>
-        </div>
-    </div>
+<div id="roundText"></div>
 
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
+<div id="controls">
+<div class="cg">
+<button class="cb" id="btnLeft">◀</button>
+<button class="cb" id="btnRight">▶</button>
+<button class="cb jump" id="btnJump">▲</button>
+</div>
+<div class="cg">
+<button class="cb block" id="btnBlock">🛡</button>
+<button class="cb punch" id="btnPunch">👊</button>
+<button class="cb kick" id="btnKick">🦵</button>
+</div>
+</div>
 
-        class Fighter {
-            constructor(x, y, color, isPlayer1) {
-                this.x = x;
-                this.y = y;
-                this.width = 60;
-                this.height = 120;
-                this.color = color;
-                this.velocityX = 0;
-                this.velocityY = 0;
-                this.health = 100;
-                this.isJumping = false;
-                this.isAttacking = false;
-                this.isBlocking = false;
-                this.attackType = null;
-                this.attackCooldown = 0;
-                this.isPlayer1 = isPlayer1;
-                this.facingRight = isPlayer1;
-                this.animFrame = 0;
-            }
+<div id="gameOver">
+<h1 id="winnerText">ПОБЕДА!</h1>
+<p id="winnerSub"></p>
+<button id="restartBtn">ЗАНОВО</button>
+</div>
+</div>
 
-            update() {
-                this.x += this.velocityX;
-                this.y += this.velocityY;
+<script>
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+let W,H,groundY;
 
-                if (this.y < canvas.height - this.height - 100) {
-                    this.velocityY += 0.8;
-                    this.isJumping = true;
-                } else {
-                    this.y = canvas.height - this.height - 100;
-                    this.velocityY = 0;
-                    this.isJumping = false;
-                }
+function resize(){
+    W=canvas.width=window.innerWidth;
+    H=canvas.height=window.innerHeight;
+    groundY=H-90;
+}
+resize();
+window.addEventListener('resize',resize);
 
-                if (this.x < 0) this.x = 0;
-                if (this.x > canvas.width - this.width) this.x = canvas.width - this.width;
+// --- Fighter class ---
+class Fighter{
+    constructor(x,color,isP1){
+        this.startX=x;
+        this.x=x;this.y=groundY-110;
+        this.w=55;this.h=110;
+        this.color=color;
+        this.vx=0;this.vy=0;
+        this.health=100;
+        this.onGround=true;
+        this.isAttacking=false;
+        this.isBlocking=false;
+        this.attackType=null;
+        this.attackTimer=0;
+        this.attackCooldown=0;
+        this.hitStun=0;
+        this.isP1=isP1;
+        this.facingRight=isP1;
+        this.animT=0;
+        this.combo=0;
+        this.flashTimer=0;
+    }
+    reset(){
+        this.x=this.startX;this.y=groundY-110;
+        this.health=100;this.vx=0;this.vy=0;
+        this.onGround=true;this.isAttacking=false;
+        this.attackType=null;this.attackTimer=0;
+        this.attackCooldown=0;this.hitStun=0;
+        this.combo=0;this.flashTimer=0;
+    }
+    update(opp){
+        this.animT++;
+        if(this.hitStun>0){this.hitStun--;return}
+        if(this.flashTimer>0)this.flashTimer--;
 
-                if (this.attackCooldown > 0) this.attackCooldown--;
-                if (this.attackCooldown === 0) this.isAttacking = false;
-
-                this.animFrame++;
-            }
-
-            draw() {
-                ctx.save();
-                
-                if (!this.facingRight) {
-                    ctx.translate(this.x + this.width, 0);
-                    ctx.scale(-1, 1);
-                    ctx.translate(-this.x, 0);
-                }
-
-                ctx.fillStyle = this.color;
-                ctx.fillRect(this.x, this.y, this.width, this.height);
-
-                ctx.fillStyle = '#000';
-                ctx.fillRect(this.x + 15, this.y + 20, 10, 10);
-                ctx.fillRect(this.x + 35, this.y + 20, 10, 10);
-
-                if (this.isAttacking) {
-                    ctx.fillStyle = '#ff0000';
-                    if (this.attackType === 'punch') {
-                        ctx.fillRect(this.facingRight ? this.x + this.width : this.x - 30, this.y + 40, 30, 15);
-                    } else if (this.attackType === 'kick') {
-                        ctx.fillRect(this.facingRight ? this.x + this.width : this.x - 40, this.y + 80, 40, 15);
-                    }
-                }
-
-                if (this.isBlocking) {
-                    ctx.strokeStyle = '#00ffff';
-                    ctx.lineWidth = 4;
-                    ctx.strokeRect(this.x - 5, this.y - 5, this.width + 10, this.height + 10);
-                }
-
-                ctx.restore();
-            }
-
-            punch() {
-                if (this.attackCooldown === 0) {
-                    this.isAttacking = true;
-                    this.attackType = 'punch';
-                    this.attackCooldown = 30;
-                }
-            }
-
-            kick() {
-                if (this.attackCooldown === 0) {
-                    this.isAttacking = true;
-                    this.attackType = 'kick';
-                    this.attackCooldown = 40;
-                }
-            }
-
-            jump() {
-                if (!this.isJumping) {
-                    this.velocityY = -15;
-                    this.isJumping = true;
-                }
-            }
-
-            moveLeft() {
-                this.velocityX = -5;
-                this.facingRight = false;
-            }
-
-            moveRight() {
-                this.velocityX = 5;
-                this.facingRight = true;
-            }
-
-            stop() {
-                this.velocityX = 0;
-            }
-
-            block(active) {
-                this.isBlocking = active;
-            }
-
-            takeDamage(amount) {
-                if (!this.isBlocking) {
-                    this.health -= amount;
-                    if (this.health < 0) this.health = 0;
-                }
-            }
-
-            getAttackBox() {
-                if (!this.isAttacking) return null;
-                
-                if (this.attackType === 'punch') {
-                    return {
-                        x: this.facingRight ? this.x + this.width : this.x - 30,
-                        y: this.y + 40,
-                        width: 30,
-                        height: 15
-                    };
-                } else if (this.attackType === 'kick') {
-                    return {
-                        x: this.facingRight ? this.x + this.width : this.x - 40,
-                        y: this.y + 80,
-                        width: 40,
-                        height: 15
-                    };
-                }
-                return null;
-            }
+        // Gravity
+        if(this.y<groundY-this.h){
+            this.vy+=0.9;
+            this.onGround=false;
+        }else{
+            this.y=groundY-this.h;
+            this.vy=0;
+            this.onGround=true;
         }
 
-        const player1 = new Fighter(100, canvas.height - 220, '#3498db', true);
-        const player2 = new Fighter(canvas.width - 160, canvas.height - 220, '#e74c3c', false);
+        this.x+=this.vx;
+        this.y+=this.vy;
 
-        function checkCollision(rect1, rect2) {
-            return rect1.x < rect2.x + rect2.width &&
-                   rect1.x + rect1.width > rect2.x &&
-                   rect1.y < rect2.y + rect2.height &&
-                   rect1.y + rect1.height > rect2.y;
+        // Bounds
+        if(this.x<10)this.x=10;
+        if(this.x>W-this.w-10)this.x=W-this.w-10;
+
+        // Attack timers
+        if(this.attackTimer>0){
+            this.attackTimer--;
+            if(this.attackTimer<=0){this.isAttacking=false;this.attackType=null}
+        }
+        if(this.attackCooldown>0)this.attackCooldown--;
+
+        // Face opponent
+        if(opp)this.facingRight=opp.x>this.x;
+    }
+    draw(){
+        ctx.save();
+        const cx=this.x+this.w/2;
+        const cy=this.y+this.h/2;
+
+        // Flash on hit
+        if(this.flashTimer>0&&this.flashTimer%4<2){
+            ctx.globalAlpha=0.5;
         }
 
-        function checkAttacks() {
-            const attack1 = player1.getAttackBox();
-            if (attack1 && player1.attackCooldown === (player1.attackType === 'punch' ? 28 : 38)) {
-                const player2Box = { x: player2.x, y: player2.y, width: player2.width, height: player2.height };
-                if (checkCollision(attack1, player2Box)) {
-                    player2.takeDamage(player1.attackType === 'punch' ? 5 : 8);
-                    updateHealthBars();
-                }
+        // Shadow
+        ctx.fillStyle='rgba(0,0,0,0.4)';
+        ctx.beginPath();
+        ctx.ellipse(cx,groundY+5,this.w/2+5,8,0,0,Math.PI*2);
+        ctx.fill();
+
+        // Body
+        const bx=this.x,by=this.y;
+        // Legs
+        ctx.fillStyle=this.darken(this.color,40);
+        ctx.fillRect(bx+8,by+70,16,40);
+        ctx.fillRect(bx+30,by+70,16,40);
+        // Torso
+        ctx.fillStyle=this.color;
+        ctx.fillRect(bx+5,by+30,45,45);
+        // Head
+        ctx.fillStyle=this.lighten(this.color,30);
+        ctx.beginPath();
+        ctx.arc(cx,by+18,18,0,Math.PI*2);
+        ctx.fill();
+        // Eyes
+        ctx.fillStyle='#fff';
+        const eyeDir=this.facingRight?1:-1;
+        ctx.fillRect(cx+eyeDir*5-4,by+13,8,6);
+        ctx.fillStyle='#000';
+        ctx.fillRect(cx+eyeDir*5-2,by+14,4,4);
+        // Mouth
+        ctx.fillStyle='#333';
+        ctx.fillRect(cx-6,by+24,12,3);
+
+        // Arms
+        ctx.fillStyle=this.darken(this.color,20);
+        if(this.isAttacking){
+            if(this.attackType==='punch'){
+                const armX=this.facingRight?bx+this.w:bx-35;
+                ctx.fillRect(armX,by+35,35,12);
+                // Fist
+                ctx.fillStyle='#ffcc00';
+                ctx.fillRect(this.facingRight?armX+30:armX-5,by+33,12,16);
+            }else{
+                const legX=this.facingRight?bx+this.w:bx-45;
+                ctx.fillStyle=this.darken(this.color,40);
+                ctx.fillRect(legX,by+75,45,14);
+                ctx.fillStyle='#ffcc00';
+                ctx.fillRect(this.facingRight?legX+38:legX-7,by+73,14,18);
             }
+        }else{
+            ctx.fillRect(bx-5,by+35,12,35);
+            ctx.fillRect(bx+this.w-7,by+35,12,35);
+        }
 
-            const attack2 = player2.getAttackBox();
-            if (attack2 && player2.attackCooldown === (player2.attackType === 'punch' ? 28 : 38)) {
-                const player1Box = { x: player1.x, y: player1.y, width: player1.width, height: player1.height };
-                if (checkCollision(attack2, player1Box)) {
-                    player1.takeDamage(player2.attackType === 'punch' ? 5 : 8);
-                    updateHealthBars();
-                }
+        // Block shield
+        if(this.isBlocking){
+            ctx.strokeStyle='rgba(0,255,200,0.7)';
+            ctx.lineWidth=3;
+            ctx.beginPath();
+            ctx.arc(cx,cy,55+Math.sin(this.animT*0.2)*3,0,Math.PI*2);
+            ctx.stroke();
+            ctx.fillStyle='rgba(0,255,200,0.1)';
+            ctx.fill();
+        }
+
+        // Hit stun effect
+        if(this.hitStun>0){
+            ctx.strokeStyle='#ff0000';
+            ctx.lineWidth=2;
+            ctx.strokeRect(bx-3,by-3,this.w+6,this.h+6);
+        }
+
+        ctx.restore();
+    }
+    punch(){
+        if(this.attackCooldown<=0&&!this.isAttacking&&this.hitStun<=0){
+            this.isAttacking=true;
+            this.attackType='punch';
+            this.attackTimer=12;
+            this.attackCooldown=20;
+        }
+    }
+    kick(){
+        if(this.attackCooldown<=0&&!this.isAttacking&&this.hitStun<=0){
+            this.isAttacking=true;
+            this.attackType='kick';
+            this.attackTimer=16;
+            this.attackCooldown=28;
+        }
+    }
+    jump(){
+        if(this.onGround&&this.hitStun<=0){
+            this.vy=-14;
+            this.onGround=false;
+        }
+    }
+    moveL(){this.vx=-4.5;this.facingRight=false}
+    moveR(){this.vx=4.5;this.facingRight=true}
+    stop(){this.vx=0}
+    block(on){this.isBlocking=on}
+    takeDmg(amt,fromX){
+        if(this.isBlocking){
+            amt=Math.floor(amt*0.15);
+            this.vx=(this.x>fromX?1:-1)*3;
+        }else{
+            this.hitStun=15;
+            this.flashTimer=20;
+            this.vx=(this.x>fromX?1:-1)*6;
+            this.vy=-4;
+        }
+        this.health-=amt;
+        if(this.health<0)this.health=0;
+    }
+    getHitbox(){
+        if(!this.isAttacking)return null;
+        const reach=this.attackType==='punch'?40:50;
+        const hy=this.attackType==='punch'?this.y+35:this.y+70;
+        const hh=this.attackType==='punch'?14:18;
+        return{
+            x:this.facingRight?this.x+this.w:this.x-reach,
+            y:hy,width:reach,height:hh
+        };
+    }
+    getBody(){return{x:this.x,y:this.y,width:this.w,height:this.h}}
+    darken(c,n){
+        const r=parseInt(c.slice(1,3),16)-n;
+        const g=parseInt(c.slice(3,5),16)-n;
+        const b=parseInt(c.slice(5,7),16)-n;
+        return`rgb(${Math.max(0,r)},${Math.max(0,g)},${Math.max(0,b)})`;
+    }
+    lighten(c,n){
+        const r=parseInt(c.slice(1,3),16)+n;
+        const g=parseInt(c.slice(3,5),16)+n;
+        const b=parseInt(c.slice(5,7),16)+n;
+        return`rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`;
+    }
+}
+
+const p1=new Fighter(80,'#2266ff',true);
+const p2=new Fighter(0,'#dd2222',false);
+
+let timer=99;
+let timerInterval;
+let gameActive=true;
+let particles=[];
+
+function startTimer(){
+    timer=99;
+    clearInterval(timerInterval);
+    timerInterval=setInterval(()=>{
+        if(!gameActive)return;
+        timer--;
+        document.getElementById('timer').textContent=timer;
+        if(timer<=0)endRound();
+    },1000);
+}
+
+function rectsHit(a,b){
+    return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
+}
+
+function spawnParticles(x,y,color,count){
+    for(let i=0;i<count;i++){
+        particles.push({
+            x,y,
+            vx:(Math.random()-0.5)*8,
+            vy:(Math.random()-0.5)*8-3,
+            life:20+Math.random()*15,
+            color,
+            size:3+Math.random()*4
+        });
+    }
+}
+
+function updateParticles(){
+    for(let i=particles.length-1;i>=0;i--){
+        const p=particles[i];
+        p.x+=p.vx;p.y+=p.vy;p.vy+=0.3;p.life--;
+        if(p.life<=0)particles.splice(i,1);
+    }
+}
+
+function drawParticles(){
+    particles.forEach(p=>{
+        ctx.globalAlpha=p.life/35;
+        ctx.fillStyle=p.color;
+        ctx.fillRect(p.x,p.y,p.size,p.size);
+    });
+    ctx.globalAlpha=1;
+}
+
+function checkAttacks(){
+    [p1,p2].forEach((attacker,i)=>{
+        const defender=i===0?p2:p1;
+        const hb=attacker.getHitbox();
+        if(hb&&attacker.attackTimer===(attacker.attackType==='punch'?10:13)){
+            const db=defender.getBody();
+            if(rectsHit(hb,db)){
+                const dmg=attacker.attackType==='punch'?6:10;
+                defender.takeDmg(dmg,attacker.x);
+                spawnParticles(hb.x+hb.width/2,hb.y+hb.height/2,'#ffcc00',8);
+                spawnParticles(hb.x+hb.width/2,hb.y+hb.height/2,'#ff4400',5);
+                updateHealth();
             }
         }
+    });
+}
 
-        function updateHealthBars() {
-            document.getElementById('health1').style.width = player1.health + '%';
-            document.getElementById('health2').style.width = player2.health + '%';
+function updateHealth(){
+    document.getElementById('hf1').style.width=p1.health+'%';
+    document.getElementById('hf2').style.width=p2.health+'%';
+    if(p1.health<=25)document.getElementById('hf1').style.background='linear-gradient(90deg,#ff0000,#ff4400)';
+    if(p2.health<=25)document.getElementById('hf2').style.background='linear-gradient(90deg,#ff0000,#ff4400)';
+    if(p1.health<=0||p2.health<=0)endRound();
+}
 
-            if (player1.health <= 0 || player2.health <= 0) {
-                endGame();
-            }
+function endRound(){
+    gameActive=false;
+    clearInterval(timerInterval);
+    const w=p1.health>p2.health?'ИГРОК':'КОМПУТЕР';
+    const sub=p1.health<=0&&p2.health<=0?'НИЧЬЯ!':w+' ПОБЕДИЛ!';
+    document.getElementById('winnerText').textContent=sub;
+    document.getElementById('winnerSub').textContent=`${Math.max(p1.health,p2.health)} HP осталось`;
+    document.getElementById('gameOver').style.display='block';
+}
+
+// --- AI ---
+let aiTimer=0;
+let aiAction='idle';
+let aiActionTimer=0;
+
+function updateAI(){
+    if(!gameActive)return;
+    aiTimer++;
+    const dist=Math.abs(p2.x-p1.x);
+    const dir=p1.x>p2.x?1:-1;
+
+    if(aiActionTimer>0){
+        aiActionTimer--;
+    }else{
+        // Decide action
+        const r=Math.random();
+        if(dist>150){
+            aiAction=r<0.7?'approach':r<0.85?'jump':'idle';
+        }else if(dist>80){
+            aiAction=r<0.3?'approach':r<0.55?'punch':r<0.75?'kick':r<0.9?'block':'retreat';
+        }else{
+            aiAction=r<0.35?'punch':r<0.6?'kick':r<0.8?'block':r<0.9?'retreat':'jump';
         }
+        aiActionTimer=15+Math.random()*25|0;
+    }
 
-        function endGame() {
-            const winner = player1.health > 0 ? 'ИГРОК 1' : 'ИГРОК 2';
-            document.getElementById('winnerText').textContent = winner + ' ПОБЕДИЛ!';
-            document.getElementById('gameOver').style.display = 'block';
-        }
+    p2.stop();
+    p2.block(false);
 
-        function drawBackground() {
-            ctx.fillStyle = '#1a1a2e';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+    switch(aiAction){
+        case'approach':
+            dir>0?p2.moveR():p2.moveL();
+            break;
+        case'retreat':
+            dir>0?p2.moveL():p2.moveR();
+            break;
+        case'jump':
+            p2.jump();
+            dir>0?p2.moveR():p2.moveL();
+            break;
+        case'punch':
+            p2.punch();
+            break;
+        case'kick':
+            p2.kick();
+            break;
+        case'block':
+            if(p1.isAttacking)p2.block(true);
+            break;
+    }
+}
 
-            ctx.fillStyle = '#0f3460';
-            ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+// --- Background ---
+function drawBG(){
+    // Sky gradient
+    const grad=ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'#0a0a1a');
+    grad.addColorStop(0.5,'#1a1040');
+    grad.addColorStop(1,'#2a1050');
+    ctx.fillStyle=grad;
+    ctx.fillRect(0,0,W,H);
 
-            ctx.strokeStyle = '#16213e';
-            ctx.lineWidth = 2;
-            for (let i = 0; i < canvas.width; i += 50) {
-                ctx.beginPath();
-                ctx.moveTo(i, canvas.height - 100);
-                ctx.lineTo(i, canvas.height);
-                ctx.stroke();
-            }
-        }
+    // Moon
+    ctx.fillStyle='rgba(255,255,200,0.15)';
+    ctx.beginPath();
+    ctx.arc(W*0.75,H*0.2,40,0,Math.PI*2);
+    ctx.fill();
 
-        function gameLoop() {
-            drawBackground();
-            
-            player1.update();
-            player2.update();
-            
-            checkAttacks();
-            
-            player1.draw();
-            player2.draw();
+    // Distant buildings
+    ctx.fillStyle='#0d0d25';
+    for(let i=0;i<W;i+=60){
+        const bh=40+Math.sin(i*0.1)*30+Math.cos(i*0.07)*20;
+        ctx.fillRect(i,groundY-bh-20,50,bh+20);
+    }
 
-            requestAnimationFrame(gameLoop);
-        }
+    // Ground
+    ctx.fillStyle='#1a0a30';
+    ctx.fillRect(0,groundY,W,H-groundY);
+    ctx.fillStyle='#2a1550';
+    ctx.fillRect(0,groundY,W,4);
 
-        const keys = {};
-        document.addEventListener('keydown', (e) => {
-            keys[e.key] = true;
-            
-            if (e.key === 'a') player1.moveLeft();
-            if (e.key === 'd') player1.moveRight();
-            if (e.key === 'w') player1.jump();
-            if (e.key === 'f') player1.punch();
-            if (e.key === 'g') player1.kick();
-            if (e.key === 's') player1.block(true);
+    // Ground lines
+    ctx.strokeStyle='rgba(100,50,150,0.3)';
+    ctx.lineWidth=1;
+    for(let i=0;i<W;i+=40){
+        ctx.beginPath();ctx.moveTo(i,groundY);ctx.lineTo(i,H);ctx.stroke();
+    }
+}
 
-            if (e.key === 'ArrowLeft') player2.moveLeft();
-            if (e.key === 'ArrowRight') player2.moveRight();
-            if (e.key === 'ArrowUp') player2.jump();
-            if (e.key === 'k') player2.punch();
-            if (e.key === 'l') player2.kick();
-            if (e.key === 'ArrowDown') player2.block(true);
-        });
+// --- Main loop ---
+function gameLoop(){
+    drawBG();
 
-        document.addEventListener('keyup', (e) => {
-            keys[e.key] = false;
-            
-            if (e.key === 'a' || e.key === 'd') player1.stop();
-            if (e.key === 's') player1.block(false);
-            
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') player2.stop();
-            if (e.key === 'ArrowDown') player2.block(false);
-        });
+    if(gameActive){
+        updateAI();
+        p1.update(p2);
+        p2.update(p1);
+        checkAttacks();
+    }
 
-        document.getElementById('left1').addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            player1.moveLeft();
-        });
-        document.getElementById('left1').addEventListener('touchend', (e) => {
-            e.preventDefault();
-            player1.stop();
-        });
+    p1.draw();
+    p2.draw();
+    updateParticles();
+    drawParticles();
 
-        document.getElementById('right1').addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            player1.moveRight();
-        });
-        document.getElementById('right1').addEventListener('touchend', (e) => {
-            e.preventDefault();
-            player1.stop();
-        });
+    requestAnimationFrame(gameLoop);
+}
 
-        document.getElementById('punch1').addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            player1.punch();
-        });
+// --- Input ---
+const btnState={};
 
-        document.getElementById('kick1').addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            player1.kick();
-        });
+function bindBtn(id,down,up){
+    const el=document.getElementById(id);
+    const onDown=e=>{e.preventDefault();el.classList.add('pressed');down()};
+    const onUp=e=>{e.preventDefault();el.classList.remove('pressed');if(up)up()};
+    el.addEventListener('touchstart',onDown,{passive:false});
+    el.addEventListener('touchend',onUp,{passive:false});
+    el.addEventListener('touchcancel',onUp,{passive:false});
+    el.addEventListener('mousedown',onDown);
+    el.addEventListener('mouseup',onUp);
+    el.addEventListener('mouseleave',onUp);
+}
 
-        document.getElementById('block1').addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            player1.block(true);
-        });
-        document.getElementById('block1').addEventListener('touchend', (e) => {
-            e.preventDefault();
-            player1.block(false);
-        });
+bindBtn('btnLeft',()=>p1.moveL(),()=>p1.stop());
+bindBtn('btnRight',()=>p1.moveR(),()=>p1.stop());
+bindBtn('btnJump',()=>p1.jump());
+bindBtn('btnPunch',()=>p1.punch());
+bindBtn('btnKick',()=>p1.kick());
+bindBtn('btnBlock',()=>p1.block(true),()=>p1.block(false));
 
-        document.getElementById('closeButton').addEventListener('click', () => {
-            if (confirm('Закрыть игру?')) {
-                window.close();
-                setTimeout(() => {
-                    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;color:#fff;font-size:24px;">Игра закрыта</div>';
-                }, 100);
-            }
-        });
+// Keyboard
+const keys={};
+document.addEventListener('keydown',e=>{
+    keys[e.key]=true;
+    if(e.key==='a'||e.key==='ArrowLeft')p1.moveL();
+    if(e.key==='d'||e.key==='ArrowRight')p1.moveR();
+    if(e.key==='w'||e.key==='ArrowUp')p1.jump();
+    if(e.key==='f')p1.punch();
+    if(e.key==='g')p1.kick();
+    if(e.key==='s'||e.key==='ArrowDown')p1.block(true);
+});
+document.addEventListener('keyup',e=>{
+    keys[e.key]=false;
+    if((e.key==='a'||e.key==='d'||e.key==='ArrowLeft'||e.key==='ArrowRight')&&!keys.a&&!keys.d&&!keys.ArrowLeft&&!keys.ArrowRight)p1.stop();
+    if(e.key==='s'||e.key==='ArrowDown')p1.block(false);
+});
 
-        document.getElementById('restartButton').addEventListener('click', () => {
-            player1.health = 100;
-            player2.health = 100;
-            player1.x = 100;
-            player2.x = canvas.width - 160;
-            updateHealthBars();
-            document.getElementById('gameOver').style.display = 'none';
-        });
+// Prevent scroll/zoom
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
 
-        document.addEventListener('touchmove', (e) => {
-            e.preventDefault();
-        }, { passive: false });
+// Close button
+document.getElementById('closeBtn').addEventListener('click',()=>{
+    if(confirm('Закрыть игру?')){
+        try{window.close()}catch(e){}
+        document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;color:#fff;font-size:22px;text-align:center;padding:20px">Игра закрыта.<br>Можно закрыть вкладку.</div>';
+    }
+});
 
-        document.addEventListener('gesturestart', (e) => {
-            e.preventDefault();
-        });
+// Restart
+document.getElementById('restartBtn').addEventListener('click',()=>{
+    p1.reset();p2.reset();
+    p2.x=W-80-p2.w;
+    p2.startX=W-80-p2.w;
+    document.getElementById('hf1').style.width='100%';
+    document.getElementById('hf2').style.width='100%';
+    document.getElementById('hf1').style.background='linear-gradient(90deg,#ff2200,#ff8800)';
+    document.getElementById('hf2').style.background='linear-gradient(90deg,#ff2200,#ff8800)';
+    document.getElementById('gameOver').style.display='none';
+    document.getElementById('timer').textContent='99';
+    particles=[];
+    gameActive=true;
+    startTimer();
+});
 
-        gameLoop();
-    </script>
+// Init
+p2.x=W-80-p2.w;
+p2.startX=p2.x;
+startTimer();
+gameLoop();
+</script>
 </body>
 </html>
