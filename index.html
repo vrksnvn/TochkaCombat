@@ -10,7 +10,6 @@
 <meta name="theme-color" content="#0a0a1a">
 <title>TochkaCombat 0.01</title>
 <style>
-/* ================== БАЗА / ЗАПРЕТ СКРОЛЛА И ЗУМА ================== */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{
   position:fixed;inset:0;width:100%;height:100%;
@@ -29,7 +28,7 @@ button{
 #cv{position:absolute;left:0;top:0;display:block;width:100%;height:100%;}
 .hidden{display:none !important;}
 
-/* ================== СТАРТОВЫЙ ЭКРАН ================== */
+/* ===== СТАРТОВЫЙ ЭКРАН ===== */
 #startScreen{
   position:absolute;inset:0;z-index:60;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -80,22 +79,12 @@ button{
   0%,100%{box-shadow:0 0 14px rgba(255,50,0,.55),inset 0 2px 0 rgba(255,255,255,.22);}
   50%    {box-shadow:0 0 32px rgba(255,90,0,.95),inset 0 2px 0 rgba(255,255,255,.22);}
 }
-#fsBtn{
-  margin-top:clamp(2px,1vh,8px);
-  padding:clamp(7px,1.6vh,12px) clamp(14px,4vw,30px);
-  font-size:clamp(11px,2.8vw,16px);font-weight:bold;letter-spacing:1px;
-  border-radius:9px;border:2px solid #6a8cff;
-  background:rgba(30,40,90,.75);color:#cfe0ff;
-  transition:transform .08s ease,background .2s,border-color .2s,color .2s;
-}
-#fsBtn:active{transform:scale(.94);}
-#fsBtn.done{border-color:#38e07a;background:rgba(10,80,40,.85);color:#9dffc4;box-shadow:0 0 16px rgba(50,230,120,.5);}
 #hint{
   margin-top:clamp(4px,1.4vh,12px);color:#7f7fa8;
   font-size:clamp(8px,2.1vw,12px);line-height:1.5;max-width:520px;
 }
 
-/* ================== HUD ================== */
+/* ===== HUD ===== */
 :root{--close:clamp(26px,6.2vw,34px);--edge:clamp(6px,2vw,14px);}
 #hud{position:absolute;inset:0;z-index:20;pointer-events:none;}
 .hudSide{
@@ -146,7 +135,7 @@ button{
 }
 #closeBtn:active{transform:scale(.88);}
 
-/* ================== КНОПКИ УПРАВЛЕНИЯ ================== */
+/* ===== КНОПКИ УПРАВЛЕНИЯ ===== */
 #controls{position:absolute;inset:0;z-index:30;pointer-events:none;}
 .cgroup{
   position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(5px,2vh,16px));
@@ -174,7 +163,7 @@ button{
 .cbtn.kick {border-color:#4fb8ff;background:rgba(15,90,180,.42);}
 .cbtn.active{transform:scale(.88);background:rgba(255,255,255,.42);box-shadow:0 0 16px rgba(255,255,255,.55);}
 
-/* ================== БАННЕРЫ ================== */
+/* ===== БАННЕРЫ ===== */
 #banner{
   position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
   z-index:35;pointer-events:none;opacity:0;white-space:nowrap;
@@ -208,7 +197,7 @@ button{
   100%{opacity:0;transform:translate(-50%,-70%) scale(1.05);}
 }
 
-/* ================== ЭКРАН ПОБЕДЫ ================== */
+/* ===== ЭКРАН ПОБЕДЫ ===== */
 #winScreen{
   position:absolute;inset:0;z-index:50;
   display:flex;align-items:center;justify-content:center;
@@ -242,17 +231,42 @@ button{
 }
 #menuBtn:active{transform:scale(.94);}
 
-/* ================== ПОРТРЕТ: всё помещается без поворотов ================== */
-@media (orientation:portrait){
-  #title{font-size:clamp(28px,10vw,56px);}
-  #timer{font-size:clamp(19px,6.4vw,30px);}
-  .cbtn{width:clamp(38px,12.5vw,56px);height:clamp(38px,12.5vw,56px);font-size:clamp(15px,5vw,24px);}
-  .cgroup{bottom:calc(env(safe-area-inset-bottom,0px) + clamp(10px,3vh,26px));}
-  .hudSide{width:38%;}
+/* ===== ОВЕРЛЕЙ ПОВЕРНИТЕ УСТРОЙСТВО ===== */
+#rotateOverlay{
+  position:fixed;inset:0;z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(circle at 50% 40%, #1a1040 0%, #0a0a1a 100%);
+  color:#ffcc00;font-family:Impact,"Arial Black",sans-serif;
+  text-align:center;padding:20px;
 }
-@media (max-height:380px){
-  #hint{display:none;}
-  #subtitle{margin-bottom:0;}
+#rotateOverlay .icon{
+  font-size:clamp(48px,14vw,80px);
+  animation:rotateHint 2s ease-in-out infinite;
+  filter:drop-shadow(0 0 14px rgba(255,170,0,.7));
+}
+@keyframes rotateHint{
+  0%,100%{transform:rotate(0deg)}
+  25%{transform:rotate(-90deg)}
+  50%{transform:rotate(-90deg)}
+  75%{transform:rotate(0deg)}
+}
+#rotateOverlay .text{
+  font-size:clamp(16px,4.5vw,26px);letter-spacing:2px;
+  text-shadow:0 0 12px rgba(255,170,0,.7);
+}
+#rotateOverlay .sub{
+  font-family:"Trebuchet MS",Arial,sans-serif;
+  font-size:clamp(10px,2.6vw,14px);color:#8a8aaa;margin-top:4px;
+}
+
+/* В портретной ориентации — блокируем всё, показываем оверлей */
+@media (orientation:portrait){
+  #app > *:not(#rotateOverlay){ display:none !important; }
+  #rotateOverlay{ display:flex !important; }
+}
+/* В landscape — оверлей скрыт */
+@media (orientation:landscape){
+  #rotateOverlay{ display:none !important; }
 }
 </style>
 </head>
@@ -310,8 +324,14 @@ button{
     <div id="version">VERSION 0.01</div>
     <div id="subtitle">⚔ FIGHTING ARENA ⚔</div>
     <button id="startBtn" class="bigBtn">⚔ НАЧАТЬ БОЙ ⚔</button>
-    <button id="fsBtn">⛶ РАЗВЕРНУТЬ</button>
     <div id="hint">Клавиатура: A/D или ←/→ — движение, W/↑ — прыжок, S/↓ — блок, F — рука, G — нога</div>
+  </div>
+
+  <!-- ===== Оверлей "поверните устройство" ===== -->
+  <div id="rotateOverlay">
+    <div class="icon">📱</div>
+    <div class="text">ПОВЕРНИТЕ УСТРОЙСТВО</div>
+    <div class="sub">Игра работает только в горизонтальной ориентации</div>
   </div>
 </div>
 
@@ -326,7 +346,7 @@ button{
 /* ---------- DOM ---------- */
 const $ = id => document.getElementById(id);
 const cv=$('cv'), ctx=cv.getContext('2d');
-const startScreen=$('startScreen'), startBtn=$('startBtn'), fsBtn=$('fsBtn');
+const startScreen=$('startScreen'), startBtn=$('startBtn');
 const hud=$('hud'), controls=$('controls'), closeBtn=$('closeBtn');
 const hpP=$('hpP'), hpE=$('hpE'), timerEl=$('timer');
 const banner=$('banner'), comboEl=$('combo');
@@ -336,10 +356,10 @@ const restartBtn=$('restartBtn'), menuBtn=$('menuBtn');
 /* ---------- Размеры / метрики ---------- */
 let W=0,H=0,DPR=1,groundY=0,figH=0,figW=0;
 const bg=document.createElement('canvas'), bgc=bg.getContext('2d');
-const PAD=10; // запас фона под тряску
+const PAD=10;
 
 /* ---------- Состояние ---------- */
-let state='menu';           // menu | fight | over
+let state='menu';
 let timeLeft=99, frameCount=0, screenShake=0;
 let particles=[], player=null, enemy=null;
 let lastHpP=-1,lastHpE=-1,lastTime=-1;
@@ -367,7 +387,6 @@ function resize(){
 
   buildBackground();
 
-  // пересчёт позиций бойцов при смене размера/ориентации
   if(player&&enemy){
     [player,enemy].forEach(f=>{
       f.x = f.x/oldW*W;
@@ -379,11 +398,11 @@ function resize(){
 }
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',()=>setTimeout(resize,200));
-window.addEventListener('visualViewport' in window ? 'load':'load',()=>setTimeout(resize,120));
+window.addEventListener('load',()=>setTimeout(resize,120));
 if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>setTimeout(resize,60));
 
 /* ============================================================
-   ФОН (пре-рендер в offscreen canvas — быстро на мобилках)
+   ФОН
    ============================================================ */
 function buildBackground(){
   bg.width=Math.round((W+PAD*2)*DPR);
@@ -393,16 +412,13 @@ function buildBackground(){
   bgc.save();
   bgc.translate(PAD,PAD);
 
-  // небо
   const sky=bgc.createLinearGradient(0,-PAD,0,groundY);
   sky.addColorStop(0,'#0a0a1a'); sky.addColorStop(.55,'#1a1040'); sky.addColorStop(1,'#2a1050');
   bgc.fillStyle=sky; bgc.fillRect(-PAD,-PAD,W+PAD*2,groundY+PAD);
 
-  // детерминированный ГПСЧ
   let seed=987654321;
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
 
-  // звёзды
   for(let i=0;i<70;i++){
     const x=rnd()*W, y=rnd()*groundY*0.65, r=rnd()*1.3+.3;
     bgc.globalAlpha=.18+rnd()*.6; bgc.fillStyle='#ffffff';
@@ -410,7 +426,6 @@ function buildBackground(){
   }
   bgc.globalAlpha=1;
 
-  // луна + ореол
   const mx=W*0.79,my=H*0.17,mr=Math.min(W,H)*0.075;
   const halo=bgc.createRadialGradient(mx,my,mr*0.4,mx,my,mr*3.4);
   halo.addColorStop(0,'rgba(255,235,190,0.20)');
@@ -423,7 +438,6 @@ function buildBackground(){
   bgc.beginPath(); bgc.arc(mx+mr*.32,my+mr*.18,mr*.16,0,6.2832); bgc.fill();
   bgc.beginPath(); bgc.arc(mx+mr*.05,my-mr*.45,mr*.11,0,6.2832); bgc.fill();
 
-  // силуэты зданий (2 слоя)
   for(let layer=0;layer<2;layer++){
     const far = layer===0;
     bgc.fillStyle = far ? '#150c2c' : '#0b0620';
@@ -433,11 +447,9 @@ function buildBackground(){
       const bh=H*(far?(0.13+rnd()*0.20):(0.08+rnd()*0.13));
       const by=groundY-bh;
       bgc.fillRect(x,by,bw,bh+2);
-      // антенна
       if(rnd()<0.3){
         bgc.fillRect(x+bw*0.45,by-H*0.035,Math.max(1,bw*0.05),H*0.035);
       }
-      // окна
       const cols=Math.max(1,Math.min(6,Math.floor(bw/(W*0.017))));
       const rows=Math.max(1,Math.min(9,Math.floor(bh/(H*0.035))));
       const ww=bw/(cols*2.1), wh=bh/(rows*2.4);
@@ -452,16 +464,13 @@ function buildBackground(){
     }
   }
 
-  // земля
   const gr=bgc.createLinearGradient(0,groundY,0,H+PAD);
   gr.addColorStop(0,'#301a4e'); gr.addColorStop(1,'#0d0718');
   bgc.fillStyle=gr; bgc.fillRect(-PAD,groundY,W+PAD*2,H-groundY+PAD*2);
 
-  // неоновая кромка
   bgc.strokeStyle='rgba(255,70,140,0.65)'; bgc.lineWidth=Math.max(1.5,H*0.004);
   bgc.beginPath(); bgc.moveTo(-PAD,groundY); bgc.lineTo(W+PAD,groundY); bgc.stroke();
 
-  // сетка на земле (перспектива)
   bgc.strokeStyle='rgba(140,90,225,0.28)'; bgc.lineWidth=1;
   const vpX=W/2, vpY=groundY-H*0.06, gh=H-groundY+PAD;
   for(let i=-14;i<=14;i++){
@@ -514,16 +523,13 @@ function updateFighter(f,o,inp){
   if(f.hurtFlash>0) f.hurtFlash--;
   if(f.comboTimer>0){ f.comboTimer--; if(f.comboTimer===0) f.combo=0; }
 
-  // авто-поворот к противнику
   if(!f.attack && f.hitstun<=0) f.facing = (o.x>=f.x)?1:-1;
 
-  // тайминг атаки
   if(f.attack){ f.attack.t++; if(f.attack.t>=f.attack.dur) f.attack=null; }
 
   const stunned=f.hitstun>0;
   f.blocking = !stunned && !f.attack && f.onGround && !!inp.block;
 
-  // движение
   let move=0;
   if(!stunned && !f.blocking && !f.attack){
     if(inp.left)  move-=1;
@@ -533,7 +539,6 @@ function updateFighter(f,o,inp){
   if(move!==0){ f.x+=move*speed; f.moveAnim+=0.30; }
   else        { f.moveAnim+=0.05; }
 
-  // прыжок (по фронту нажатия + буфер 6 кадров)
   if(inp.jump && !f.prevJump) f.jumpBuf=6;
   f.prevJump=!!inp.jump;
   if(f.jumpBuf>0){
@@ -543,16 +548,13 @@ function updateFighter(f,o,inp){
     }
   }
 
-  // атаки
   if(!stunned && !f.blocking && !f.attack && f.cooldown<=0){
     if(inp.punch)      startAttack(f,'punch');
     else if(inp.kick)  startAttack(f,'kick');
   }
 
-  // отбрасывание
   f.x+=f.kb; f.kb*=0.86; if(Math.abs(f.kb)<0.05) f.kb=0;
 
-  // гравитация
   f.vy+=g; f.y+=f.vy;
   if(f.y>=groundY){ f.y=groundY; f.vy=0; f.onGround=true; }
   else f.onGround=false;
@@ -635,7 +637,7 @@ function aiInput(f,p){
   const retreat =()=>{ if(toRight) inp.left=true;  else inp.right=true; };
 
   if(--f.aiTimer<=0){
-    f.aiTimer = 12+Math.floor(Math.random()*21); // 12..32 кадра
+    f.aiTimer = 12+Math.floor(Math.random()*21);
     const r=Math.random();
     if(dist>140){
       f.aiAction = r<0.70?'approach' : r<0.85?'jump' : 'idle';
@@ -653,14 +655,14 @@ function aiInput(f,p){
     case 'jump':     inp.jump=true; if(dist>figW*0.9) approach(); break;
     case 'punch':    if(dist<figW*1.25) inp.punch=true; else approach(); break;
     case 'kick':     if(dist<figW*1.45) inp.kick=true;  else approach(); break;
-    case 'block':    if(playerAttacking) inp.block=true; else approach(); break; // блок только против атаки
+    case 'block':    if(playerAttacking) inp.block=true; else approach(); break;
     default: break;
   }
   return inp;
 }
 
 /* ============================================================
-   ИГРОВОЙ ШАГ (фиксированные 60 Гц)
+   ИГРОВОЙ ШАГ
    ============================================================ */
 function step(){
   frameCount++;
@@ -668,7 +670,6 @@ function step(){
   updateFighter(player,enemy,input);
   updateFighter(enemy,player,aiInput(enemy,player));
 
-  // расталкивание
   const minD=figW*0.72, dx=enemy.x-player.x, ad=Math.abs(dx);
   if(ad<minD && ad>0.001){
     const push=(minD-ad)/2, s=dx>0?1:-1;
@@ -681,7 +682,6 @@ function step(){
   updateEffects();
   updateHUD();
 
-  // таймер
   if(frameCount%60===0){
     timeLeft--;
     if(timeLeft<=0){ timeLeft=0; updateHUD(); finish('time'); return; }
@@ -754,7 +754,6 @@ function drawFighter(f,time){
   const legW =fw*0.28, legH=fh*0.35;
   const armW =fw*0.20, armH=fh*0.30;
 
-  /* тень */
   const air=Math.max(0,Math.min(1,(groundY-f.y)/(fh*0.95)));
   ctx.save();
   ctx.globalAlpha=0.34*(1-air*0.55); ctx.fillStyle='#000';
@@ -762,11 +761,9 @@ function drawFighter(f,time){
   ctx.ellipse(f.x,groundY+fh*0.02,fw*0.55*(1-air*0.35),fh*0.045*(1-air*0.3),0,0,6.2832);
   ctx.fill(); ctx.restore();
 
-  /* покачивание */
   const bob = f.moving ? Math.sin(f.moveAnim*2)*fh*0.016
                        : Math.sin(time*0.004+(f.isPlayer?0:1.7))*fh*0.008;
 
-  /* прогресс удара */
   let punchExt=0,kickExt=0;
   if(f.attack){
     const p=f.attack.t/f.attack.dur;
@@ -777,37 +774,31 @@ function drawFighter(f,time){
   ctx.save();
   ctx.translate(f.x,f.y+bob);
   ctx.scale(f.facing,1);
-  if(f.hp<=0){ ctx.translate(0,-fh*0.05); ctx.rotate(-1.38); }   // нокаут — лежит
+  if(f.hp<=0){ ctx.translate(0,-fh*0.05); ctx.rotate(-1.38); }
   if(f.hitstun>0 && Math.floor(f.hitstun/2)%2===0) ctx.globalAlpha=0.55;
 
   const hipY=-legH, shY=hipY-bodyH, headCY=shY-headR*0.86;
   const legSwing = (f.moving?Math.sin(f.moveAnim)*0.45:0);
   const airborne = !f.onGround && f.hp>0;
 
-  /* --- задняя нога --- */
   let backLegAng = airborne? 0.42 : -legSwing;
   let backLegLen = airborne? legH*0.82 : legH;
   limb(ctx,-fw*0.14,hipY,backLegAng,backLegLen,legW,f.dark,null,0);
 
-  /* --- задняя рука --- */
   let backArmAng = f.blocking? -2.0 : (airborne? 0.7 : -legSwing*0.8+0.18);
   limb(ctx,-fw*0.16,shY+bodyH*0.14,backArmAng,armH*(f.blocking?0.8:1),armW,f.dark,null,0);
 
-  /* --- корпус --- */
   const tg=ctx.createLinearGradient(-bodyW/2,shY,bodyW/2,hipY);
   tg.addColorStop(0,f.color); tg.addColorStop(1,f.dark);
   ctx.fillStyle=tg; rr(ctx,-bodyW/2,shY,bodyW,bodyH,bodyW*0.24); ctx.fill();
-  // пояс
   ctx.fillStyle=f.isPlayer?'#ffcc00':'#ffaa00';
   ctx.globalAlpha*=0.9;
   ctx.fillRect(-bodyW/2,hipY-bodyH*0.17,bodyW,bodyH*0.11);
   ctx.globalAlpha/=0.9;
-  // штрих-акцент на груди
   ctx.fillStyle=f.trim; ctx.globalAlpha*=0.55;
   ctx.fillRect(-bodyW*0.06,shY+bodyH*0.14,bodyW*0.12,bodyH*0.45);
   ctx.globalAlpha/=0.55;
 
-  /* --- передняя нога / удар ногой --- */
   let frontLegAng, frontLegLen=legH, footCol=null, footR=0;
   if(kickExt>0){
     frontLegAng=-1.42*kickExt; frontLegLen=legH*(1+0.12*kickExt);
@@ -816,14 +807,11 @@ function drawFighter(f,time){
   else { frontLegAng=legSwing; }
   limb(ctx,fw*0.12,hipY,frontLegAng,frontLegLen,legW,f.color,footCol,footR);
 
-  /* --- голова --- */
   ctx.fillStyle=f.color;
   ctx.beginPath(); ctx.arc(0,headCY,headR,0,6.2832); ctx.fill();
-  // маска (нижняя половина)
   ctx.save(); ctx.beginPath(); ctx.arc(0,headCY,headR,0,6.2832); ctx.clip();
   ctx.fillStyle=f.dark; ctx.fillRect(-headR,headCY+headR*0.12,headR*2,headR);
   ctx.restore();
-  // повязка + хвосты
   ctx.fillStyle=f.isPlayer?'#8fc4ff':'#ff9a8f';
   ctx.fillRect(-headR,headCY-headR*0.42,headR*2,headR*0.26);
   const tail=Math.sin(time*0.012+ (f.isPlayer?0:2))*headR*0.28;
@@ -832,7 +820,6 @@ function drawFighter(f,time){
   ctx.beginPath(); ctx.moveTo(-headR*0.85,headCY-headR*0.3);
   ctx.quadraticCurveTo(-headR*1.7,headCY-headR*0.1+tail,-headR*2.3,headCY+headR*0.4+tail);
   ctx.stroke(); ctx.restore();
-  // глаза смотрят на противника (локально +X = вперёд)
   ctx.fillStyle='#fff';
   ctx.beginPath(); ctx.ellipse(headR*0.16,headCY-headR*0.04,headR*0.16,headR*0.12,0,0,6.2832); ctx.fill();
   ctx.beginPath(); ctx.ellipse(headR*0.55,headCY-headR*0.04,headR*0.13,headR*0.10,0,0,6.2832); ctx.fill();
@@ -840,7 +827,6 @@ function drawFighter(f,time){
   ctx.beginPath(); ctx.arc(headR*0.22,headCY-headR*0.03,headR*0.06,0,6.2832); ctx.fill();
   ctx.beginPath(); ctx.arc(headR*0.59,headCY-headR*0.03,headR*0.05,0,6.2832); ctx.fill();
 
-  /* --- передняя рука / удар рукой --- */
   let frontArmAng, frontArmLen=armH, fistCol=null, fistR=0;
   if(punchExt>0){
     frontArmAng=-1.5708*punchExt; frontArmLen=armH*(1+0.42*punchExt);
@@ -850,7 +836,6 @@ function drawFighter(f,time){
   else { frontArmAng=legSwing*0.8-0.16; }
   limb(ctx,fw*0.16,shY+bodyH*0.14,frontArmAng,frontArmLen,armW,f.color,fistCol,fistR);
 
-  /* --- щит блока --- */
   if(f.blocking){
     const pr=fw*0.78+Math.sin(time*0.02)*fw*0.06;
     ctx.save();
@@ -863,7 +848,6 @@ function drawFighter(f,time){
     ctx.restore();
   }
 
-  /* --- красная рамка урона --- */
   if(f.hurtFlash>0){
     ctx.save();
     ctx.globalAlpha=Math.min(1,f.hurtFlash/14);
@@ -887,12 +871,10 @@ function draw(time){
   ctx.drawImage(bg,-PAD,-PAD,W+PAD*2,H+PAD*2);
 
   if(player&&enemy){
-    // задний по Z — тот, кто в воздухе, рисуется поверх
     if(player.y<=enemy.y){ drawFighter(enemy,time); drawFighter(player,time); }
     else { drawFighter(player,time); drawFighter(enemy,time); }
   }
 
-  // частицы
   for(let i=0;i<particles.length;i++){
     const p=particles[i];
     ctx.globalAlpha=Math.max(0,p.life/p.max);
@@ -944,7 +926,6 @@ function startGame(){
   controls.classList.remove('hidden');
   closeBtn.classList.remove('hidden');
   showBanner('FIGHT!',1500,false);
-  hideAddressBar();
 }
 function restart(){
   initFight();
@@ -983,7 +964,7 @@ function finish(reason){
 }
 
 /* ============================================================
-   ВВОД: КНОПКИ (touch + mouse)
+   ВВОД: КНОПКИ
    ============================================================ */
 function press(k,on){
   if(k==='jump'){ if(on){ input.jump=true; if(player) player.jumpBuf=6; } else input.jump=false; return; }
@@ -1005,7 +986,6 @@ document.querySelectorAll('.cbtn').forEach(btn=>{
   btn.addEventListener('contextmenu',e=>e.preventDefault());
 });
 
-/* ---------- Универсальный тап для UI (без двойного срабатывания) ---------- */
 function onTap(el,fn){
   el.addEventListener('touchend',e=>{ e.preventDefault(); e.stopPropagation(); fn(); },{passive:false});
   el.addEventListener('click',e=>{ e.preventDefault(); fn(); });
@@ -1036,42 +1016,8 @@ window.addEventListener('keyup',e=>{
 },{passive:false});
 window.addEventListener('blur',()=>{ for(const k in input) input[k]=false; });
 
-/* ============================================================
-   FULLSCREEN / iOS address bar
-   ============================================================ */
-function hideAddressBar(){
-  setTimeout(()=>{ try{ window.scrollTo(0,1); }catch(e){} },120);
-}
-function markExpanded(on){
-  fsBtn.classList.toggle('done',on);
-  fsBtn.textContent = on ? '✓ РАЗВЕРНУТО' : '⛶ РАЗВЕРНУТЬ';
-}
-function goFullscreen(){
-  const el=document.documentElement;
-  const rq=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen||el.msRequestFullscreen;
-  let ok=false;
-  if(rq){
-    try{
-      const p=rq.call(el);
-      if(p&&p.then) p.then(()=>{markExpanded(true);resize();}).catch(()=>{});
-      ok=true;
-    }catch(e){}
-  }
-  hideAddressBar();               // iOS: прячем адресную строку
-  markExpanded(true);             // iOS не даёт fullscreenchange — фиксируем состояние
-  setTimeout(resize,300);
-  if(!ok) setTimeout(resize,600);
-}
-document.addEventListener('fullscreenchange',()=>{
-  markExpanded(!!document.fullscreenElement); setTimeout(resize,150);
-});
-document.addEventListener('webkitfullscreenchange',()=>{
-  markExpanded(!!document.webkitFullscreenElement); setTimeout(resize,150);
-});
-
 /* ---------- UI-кнопки ---------- */
 onTap(startBtn,startGame);
-onTap(fsBtn,goFullscreen);
 onTap(restartBtn,restart);
 onTap(menuBtn,toMenu);
 onTap(closeBtn,()=>{ if(confirm('Закрыть игру?')) location.reload(); });
@@ -1090,7 +1036,6 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('selectstart',e=>e.preventDefault());
 document.addEventListener('dragstart',e=>e.preventDefault());
-// компенсация "прыжков" адресной строки iOS
 window.addEventListener('scroll',()=>{ if(window.scrollY!==0) window.scrollTo(0,0); },{passive:true});
 document.addEventListener('visibilitychange',()=>{ last=performance.now(); acc=0; });
 
@@ -1101,7 +1046,6 @@ resize();
 player=makeFighter(W*0.15,true);
 enemy =makeFighter(W*0.75,false);
 requestAnimationFrame(loop);
-hideAddressBar();
 
 })();
 </script>
