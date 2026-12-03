@@ -6,69 +6,71 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
 <title>TochkaCombat 0.01</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 html,body{width:100%;height:100%;overflow:hidden;position:fixed;background:#000;font-family:'Arial Black',Arial,sans-serif}
 body{display:flex;justify-content:center;align-items:center}
+
 #gameContainer{position:relative;width:100vw;height:100vh;overflow:hidden;background:#000}
 #gameCanvas{display:block;width:100%;height:100%}
 
+/* Принудительная горизонтальная ориентация */
+@media screen and (orientation: portrait) {
+    #gameContainer {
+        width: 100vh !important;
+        height: 100vw !important;
+        transform: rotate(90deg);
+        transform-origin: top left;
+        position: absolute;
+        top: 0;
+        left: 100vw;
+    }
+}
+
 /* ===== СТАРТОВЫЙ ЭКРАН ===== */
 #startScreen{position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,#0a0015 0%,#1a0030 40%,#2a0045 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5000}
-
 #startScreen::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,transparent 0%,rgba(0,0,0,0.7) 100%);pointer-events:none}
-
-.title-wrap{position:relative;z-index:1;text-align:center;margin-bottom:40px}
-
+.title-wrap{position:relative;z-index:1;text-align:center;margin-bottom:30px}
 .game-title{font-size:clamp(32px,8vw,72px);color:#ff0000;text-shadow:0 0 20px #ff0000,0 0 40px #ff0000,4px 4px 0 #000;letter-spacing:4px;line-height:1.1;font-weight:900}
-
 .game-version{font-size:clamp(14px,3vw,24px);color:#ffcc00;text-shadow:2px 2px 0 #000;margin-top:8px;letter-spacing:6px}
-
 .game-subtitle{font-size:clamp(10px,2vw,16px);color:#888;margin-top:15px;letter-spacing:3px}
-
-.start-buttons{position:relative;z-index:1;display:flex;flex-direction:column;gap:15px;width:80%;max-width:320px}
-
-.btn-start{padding:18px 30px;font-size:clamp(18px,4vw,28px);font-weight:900;color:#fff;background:linear-gradient(180deg,#ff2200 0%,#aa0000 100%);border:3px solid #ff6600;border-radius:8px;cursor:pointer;text-shadow:2px 2px 4px #000;letter-spacing:3px;box-shadow:0 0 20px rgba(255,0,0,0.5),inset 0 2px 0 rgba(255,255,255,0.3);transition:all 0.15s}
-.btn-start:active{transform:scale(0.95);background:linear-gradient(180deg,#cc0000 0%,#880000 100%);box-shadow:0 0 10px rgba(255,0,0,0.8)}
-
-.btn-fullscreen{padding:14px 25px;font-size:clamp(14px,3vw,20px);font-weight:900;color:#fff;background:linear-gradient(180deg,#444 0%,#222 100%);border:2px solid #888;border-radius:8px;cursor:pointer;text-shadow:2px 2px 3px #000;letter-spacing:2px;box-shadow:0 4px 10px rgba(0,0,0,0.5)}
-.btn-fullscreen:active{transform:scale(0.95);background:linear-gradient(180deg,#555 0%,#333 100%)}
-
+.start-buttons{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;width:80%;max-width:320px}
+.btn-start{padding:16px 28px;font-size:clamp(16px,4vw,26px);font-weight:900;color:#fff;background:linear-gradient(180deg,#ff2200 0%,#aa0000 100%);border:3px solid #ff6600;border-radius:8px;cursor:pointer;text-shadow:2px 2px 4px #000;letter-spacing:3px;box-shadow:0 0 20px rgba(255,0,0,0.5),inset 0 2px 0 rgba(255,255,255,0.3);transition:all 0.15s}
+.btn-start:active{transform:scale(0.95);background:linear-gradient(180deg,#cc0000 0%,#880000 100%)}
+.btn-fullscreen{padding:12px 22px;font-size:clamp(13px,2.5vw,18px);font-weight:900;color:#fff;background:linear-gradient(180deg,#444 0%,#222 100%);border:2px solid #888;border-radius:8px;cursor:pointer;text-shadow:2px 2px 3px #000;letter-spacing:2px;box-shadow:0 4px 10px rgba(0,0,0,0.5);transition:all 0.15s}
+.btn-fullscreen:active{transform:scale(0.95)}
 .btn-fullscreen.active{background:linear-gradient(180deg,#00aa44 0%,#006622 100%);border-color:#00ff66}
 
 /* ===== HUD ===== */
 #ui-layer{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;display:none}
 #ui-layer.visible{display:block}
-
-#closeBtn{position:absolute;top:8px;right:8px;width:32px;height:32px;background:rgba(220,30,30,0.9);border:2px solid #fff;border-radius:50%;color:#fff;font-size:20px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto;line-height:1;box-shadow:0 0 10px rgba(255,0,0,0.5)}
+#closeBtn{position:absolute;top:8px;right:8px;width:32px;height:32px;background:rgba(220,30,30,0.9);border:2px solid #fff;border-radius:50%;color:#fff;font-size:20px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;pointer-events:auto;line-height:1;box-shadow:0 0 10px rgba(255,0,0,0.5);z-index:100}
 #closeBtn:active{background:rgba(180,0,0,1);transform:scale(0.9)}
-
 #hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .hb-wrap{width:38%;max-width:260px}
 .pname{color:#fff;font-size:10px;text-shadow:2px 2px 3px #000;margin-bottom:2px;letter-spacing:1px;font-weight:bold}
-.hb{width:100%;height:16px;background:rgba(0,0,0,0.85);border:2px solid #fff;border-radius:2px;overflow:hidden;box-shadow:0 0 8px rgba(0,0,0,0.5)}
+.hb{width:100%;height:16px;background:rgba(0,0,0,0.85);border:2px solid #fff;border-radius:2px;overflow:hidden}
 .hf{height:100%;transition:width 0.2s}
 #hf1{background:linear-gradient(90deg,#ff2200,#ff8800);width:100%}
 #hf2{background:linear-gradient(90deg,#ff2200,#ff8800);width:100%}
 #timer{color:#ffcc00;font-size:22px;text-shadow:2px 2px 4px #000;min-width:40px;text-align:center;font-weight:bold}
-
 #controls{position:absolute;bottom:8px;left:0;width:100%;display:flex;justify-content:space-between;padding:0 8px;pointer-events:none}
 .cg{display:flex;gap:5px;pointer-events:auto;align-items:flex-end}
-.cb{width:48px;height:48px;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.7);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;text-shadow:1px 1px 2px #000;cursor:pointer;transition:all 0.1s}
+.cb{width:52px;height:52px;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.7);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;text-shadow:1px 1px 2px #000;cursor:pointer;transition:all 0.1s}
 .cb:active,.cb.pressed{background:rgba(255,255,255,0.5);transform:scale(0.88)}
 .cb.punch{background:rgba(255,100,50,0.35);border-color:#ff6633}
 .cb.kick{background:rgba(50,150,255,0.35);border-color:#3399ff}
 .cb.block{background:rgba(50,255,100,0.3);border-color:#33ff66}
 .cb.jump{background:rgba(200,50,255,0.3);border-color:#cc33ff}
-
-#gameOver{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.95);padding:25px 35px;border:3px solid #ff0000;border-radius:10px;text-align:center;display:none;z-index:2000;pointer-events:auto;box-shadow:0 0 30px rgba(255,0,0,0.5)}
-#gameOver h1{color:#ff0000;font-size:clamp(24px,5vw,36px);margin-bottom:8px;text-shadow:0 0 15px #ff0000;letter-spacing:2px}
+#gameOver{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.95);padding:25px 35px;border:3px solid #ff0000;border-radius:10px;text-align:center;display:none;z-index:2000;pointer-events:auto}
+#gameOver h1{color:#ff0000;font-size:clamp(24px,5vw,36px);margin-bottom:8px;text-shadow:0 0 15px #ff0000}
 #gameOver p{color:#fff;font-size:14px;margin-bottom:12px}
 #restartBtn{padding:10px 28px;font-size:16px;background:#ff0000;color:#fff;border:none;border-radius:5px;cursor:pointer;font-weight:bold}
 #restartBtn:active{background:#cc0000}
-
-#roundText{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);color:#ffcc00;font-size:clamp(28px,6vw,48px);text-shadow:0 0 20px #ff6600,3px 3px 6px #000;display:none;z-index:500;pointer-events:none;letter-spacing:3px;font-weight:bold}
+#roundText{position:absolute;top:28%;left:50%;transform:translate(-50%,-50%);color:#ffcc00;font-size:clamp(28px,6vw,48px);text-shadow:0 0 20px #ff6600,3px 3px 6px #000;display:none;z-index:500;pointer-events:none;font-weight:bold}
 #combo{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);color:#ff0000;font-size:clamp(24px,5vw,36px);text-shadow:0 0 15px #ff0000;display:none;z-index:400;pointer-events:none;font-weight:bold}
 </style>
 </head>
@@ -76,7 +78,6 @@ body{display:flex;justify-content:center;align-items:center}
 <div id="gameContainer">
 <canvas id="gameCanvas"></canvas>
 
-<!-- СТАРТОВЫЙ ЭКРАН -->
 <div id="startScreen">
 <div class="title-wrap">
 <div class="game-title">TOCHKA<br>COMBAT</div>
@@ -85,29 +86,19 @@ body{display:flex;justify-content:center;align-items:center}
 </div>
 <div class="start-buttons">
 <button class="btn-start" id="btnStart">⚔ НАЧАТЬ БОЙ ⚔</button>
-<button class="btn-fullscreen" id="btnFullscreen">⛶ НА ВЕСЬ ЭКРАН</button>
+<button class="btn-fullscreen" id="btnFullscreen">⛶ РАЗВЕРНУТЬ</button>
 </div>
 </div>
 
-<!-- ИГРОВОЙ UI -->
 <div id="ui-layer">
 <button id="closeBtn">×</button>
-
 <div id="hud">
-<div class="hb-wrap">
-<div class="pname">🔵 ИГРОК</div>
-<div class="hb"><div class="hf" id="hf1"></div></div>
-</div>
+<div class="hb-wrap"><div class="pname">🔵 ИГРОК</div><div class="hb"><div class="hf" id="hf1"></div></div></div>
 <div id="timer">99</div>
-<div class="hb-wrap" style="text-align:right">
-<div class="pname">🔴 КОМП</div>
-<div class="hb"><div class="hf" id="hf2"></div></div>
+<div class="hb-wrap" style="text-align:right"><div class="pname">🔴 КОМП</div><div class="hb"><div class="hf" id="hf2"></div></div></div>
 </div>
-</div>
-
 <div id="roundText"></div>
 <div id="combo"></div>
-
 <div id="controls">
 <div class="cg">
 <button class="cb" id="btnLeft">◀</button>
@@ -120,7 +111,6 @@ body{display:flex;justify-content:center;align-items:center}
 <button class="cb kick" id="btnKick">🦵</button>
 </div>
 </div>
-
 <div id="gameOver">
 <h1 id="winnerText">ПОБЕДА!</h1>
 <p id="winnerSub"></p>
@@ -142,34 +132,65 @@ function resize(){
 resize();
 window.addEventListener('resize',resize);
 
-// ===== СТАРТОВЫЙ ЭКРАН =====
-const startScreen=document.getElementById('startScreen');
-const uiLayer=document.getElementById('ui-layer');
-const btnStart=document.getElementById('btnStart');
-const btnFullscreen=document.getElementById('btnFullscreen');
+// ===== СКРЫТИЕ АДРЕСНОЙ СТРОКИ =====
+function hideAddressBar(){
+    window.scrollTo(0,1);
+    setTimeout(()=>window.scrollTo(0,1),100);
+    setTimeout(()=>window.scrollTo(0,1),500);
+}
+window.addEventListener('load',hideAddressBar);
+window.addEventListener('orientationchange',()=>{setTimeout(hideAddressBar,300)});
 
-async function enterFullscreen(){
+// ===== FULLSCREEN (работает на Android Chrome, на iOS — скрывает бар) =====
+const btnFullscreen=document.getElementById('btnFullscreen');
+let isFullscreen=false;
+
+async function tryFullscreen(){
+    // Способ 1: Fullscreen API (Android Chrome)
     try{
         const el=document.documentElement;
         if(!document.fullscreenElement){
             await el.requestFullscreen();
-            btnFullscreen.textContent='✓ НА ВЕСЬ ЭКРАН';
+            isFullscreen=true;
+            btnFullscreen.textContent='✓ РАЗВЕРНУТО';
             btnFullscreen.classList.add('active');
+            hideAddressBar();
+            return;
         }
-    }catch(e){console.log('Fullscreen error:',e)}
+    }catch(e){}
+    
+    // Способ 2: iOS Safari — просто скрываем бар
+    hideAddressBar();
+    isFullscreen=true;
+    btnFullscreen.textContent='✓ ГОТОВО';
+    btnFullscreen.classList.add('active');
 }
 
-btnFullscreen.addEventListener('click',async()=>{
-    await enterFullscreen();
+btnFullscreen.addEventListener('click',(e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    tryFullscreen();
+});
+btnFullscreen.addEventListener('touchend',(e)=>{
+    e.preventDefault();
+    tryFullscreen();
 });
 
-btnStart.addEventListener('click',async()=>{
-    await enterFullscreen();
-    startScreen.style.display='none';
-    uiLayer.classList.add('visible');
-    gameActive=true;
-    startTimer();
-    showRoundText('FIGHT!',1500);
+// ===== СТАРТ =====
+const startScreen=document.getElementById('startScreen');
+const uiLayer=document.getElementById('ui-layer');
+const btnStart=document.getElementById('btnStart');
+
+btnStart.addEventListener('click',(e)=>{
+    e.preventDefault();
+    tryFullscreen();
+    setTimeout(()=>{
+        startScreen.style.display='none';
+        uiLayer.classList.add('visible');
+        gameActive=true;
+        startTimer();
+        showRoundText('FIGHT!',1500);
+    },300);
 });
 
 function showRoundText(text,duration){
@@ -183,24 +204,15 @@ function showRoundText(text,duration){
 class Fighter{
     constructor(x,color,isP1){
         this.startX=x;this.x=x;this.y=groundY-100;
-        this.w=50;this.h=100;
-        this.color=color;
-        this.vx=0;this.vy=0;
-        this.health=100;
-        this.onGround=true;
-        this.isAttacking=false;
-        this.isBlocking=false;
-        this.attackType=null;
-        this.attackTimer=0;
-        this.attackCooldown=0;
-        this.hitStun=0;
-        this.isP1=isP1;
-        this.facingRight=isP1;
-        this.animT=0;
-        this.combo=0;
-        this.comboTimer=0;
-        this.flashTimer=0;
-        this.moveAnim=0;
+        this.w=50;this.h=100;this.color=color;
+        this.vx=0;this.vy=0;this.health=100;
+        this.onGround=true;this.isAttacking=false;
+        this.isBlocking=false;this.attackType=null;
+        this.attackTimer=0;this.attackCooldown=0;
+        this.hitStun=0;this.isP1=isP1;
+        this.facingRight=isP1;this.animT=0;
+        this.combo=0;this.comboTimer=0;
+        this.flashTimer=0;this.moveAnim=0;
     }
     reset(){
         this.x=this.startX;this.y=groundY-100;
@@ -208,8 +220,7 @@ class Fighter{
         this.onGround=true;this.isAttacking=false;
         this.attackType=null;this.attackTimer=0;
         this.attackCooldown=0;this.hitStun=0;
-        this.combo=0;this.comboTimer=0;
-        this.flashTimer=0;
+        this.combo=0;this.comboTimer=0;this.flashTimer=0;
     }
     update(opp){
         this.animT++;
@@ -304,13 +315,9 @@ let timer=99,timerInterval,gameActive=false;
 let particles=[],screenShake=0;
 
 function startTimer(){timer=99;clearInterval(timerInterval);timerInterval=setInterval(()=>{if(!gameActive)return;timer--;document.getElementById('timer').textContent=timer;if(timer<=0)endRound()},1000)}
-
 function rectsHit(a,b){return a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y}
-
 function spawnParticles(x,y,color,count){for(let i=0;i<count;i++)particles.push({x,y,vx:(Math.random()-0.5)*7,vy:(Math.random()-0.5)*7-2,life:18+Math.random()*12,color,size:2+Math.random()*3})}
-
 function updateParticles(){for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.25;p.life--;if(p.life<=0)particles.splice(i,1)}}
-
 function drawParticles(){particles.forEach(p=>{ctx.globalAlpha=p.life/30;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size)});ctx.globalAlpha=1}
 
 function checkAttacks(){
@@ -404,25 +411,42 @@ function gameLoop(){
     requestAnimationFrame(gameLoop);
 }
 
-// ===== КНОПКИ УПРАВЛЕНИЯ =====
+// ===== КНОПКИ УПРАВЛЕНИЯ (исправлено) =====
 function bindBtn(id,down,up){
     const el=document.getElementById(id);
-    const onDown=e=>{e.preventDefault();el.classList.add('pressed');down()};
-    const onUp=e=>{e.preventDefault();el.classList.remove('pressed');if(up)up()};
+    if(!el)return;
+    
+    const onDown=(e)=>{
+        if(e)e.preventDefault();
+        el.classList.add('pressed');
+        down();
+    };
+    const onUp=(e)=>{
+        if(e)e.preventDefault();
+        el.classList.remove('pressed');
+        if(up)up();
+    };
+    
+    // Touch события
     el.addEventListener('touchstart',onDown,{passive:false});
     el.addEventListener('touchend',onUp,{passive:false});
     el.addEventListener('touchcancel',onUp,{passive:false});
+    
+    // Mouse события
     el.addEventListener('mousedown',onDown);
     el.addEventListener('mouseup',onUp);
     el.addEventListener('mouseleave',onUp);
 }
-bindBtn('btnLeft',()=>p1.moveL(),()=>p1.stop());
-bindBtn('btnRight',()=>p1.moveR(),()=>p1.stop());
-bindBtn('btnJump',()=>p1.jump());
-bindBtn('btnPunch',()=>p1.punch());
-bindBtn('btnKick',()=>p1.kick());
-bindBtn('btnBlock',()=>p1.block(true),()=>p1.block(false));
 
+// Биндим все кнопки
+bindBtn('btnLeft',()=>{p1.moveL()},()=>{p1.stop()});
+bindBtn('btnRight',()=>{p1.moveR()},()=>{p1.stop()});
+bindBtn('btnJump',()=>{p1.jump()},null);
+bindBtn('btnPunch',()=>{p1.punch()},null);
+bindBtn('btnKick',()=>{p1.kick()},null);
+bindBtn('btnBlock',()=>{p1.block(true)},()=>{p1.block(false)});
+
+// Клавиатура
 const keys={};
 document.addEventListener('keydown',e=>{
     keys[e.key]=true;
@@ -446,7 +470,6 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 document.getElementById('closeBtn').addEventListener('click',()=>{
     if(confirm('Закрыть игру?')){
         try{document.exitFullscreen()}catch(e){}
-        try{window.close()}catch(e){}
         location.reload();
     }
 });
