@@ -24,7 +24,23 @@ button{
   font-family:inherit;cursor:pointer;outline:none;border:none;background:none;color:#fff;
   touch-action:none;user-select:none;-webkit-user-select:none;
 }
-#app{position:fixed;inset:0;overflow:hidden;}
+
+/* ===== ФИКСАЦИЯ LANDSCAPE ===== */
+#app{
+  position:fixed;
+  width:100vw;height:100vh;
+  overflow:hidden;
+  transform-origin:0 0;
+}
+@media (orientation: portrait){
+  html,body{width:100vh;height:100vw;}
+  #app{
+    width:100vh;height:100vw;
+    transform:rotate(90deg);
+    top:100vw;left:0;
+  }
+}
+
 #cv{position:absolute;left:0;top:0;display:block;width:100%;height:100%;}
 .hidden{display:none !important;}
 
@@ -236,7 +252,6 @@ button{
 <div id="app">
   <canvas id="cv"></canvas>
 
-  <!-- ===== HUD ===== -->
   <div id="hud" class="hidden">
     <div class="hudSide left">
       <div class="fname">🔵 ИГРОК</div>
@@ -250,11 +265,9 @@ button{
   </div>
   <button id="closeBtn" class="hidden" aria-label="Закрыть">×</button>
 
-  <!-- ===== Баннеры ===== -->
   <div id="banner">FIGHT!</div>
   <div id="combo"></div>
 
-  <!-- ===== Управление ===== -->
   <div id="controls" class="hidden">
     <div class="cgroup gl">
       <button class="cbtn move"  data-k="left">◀</button>
@@ -268,7 +281,6 @@ button{
     </div>
   </div>
 
-  <!-- ===== Экран победы ===== -->
   <div id="winScreen" class="hidden">
     <div id="winPanel">
       <div id="winTitle">ИГРОК ПОБЕДИЛ!</div>
@@ -280,7 +292,6 @@ button{
     </div>
   </div>
 
-  <!-- ===== Стартовый экран ===== -->
   <div id="startScreen">
     <div id="title">TOCHKA COMBAT</div>
     <div id="version">VERSION 0.01</div>
@@ -315,17 +326,26 @@ const STEP=1000/60;
 
 const input={left:false,right:false,jump:false,block:false,punch:false,kick:false};
 
+/* ===== ОПРЕДЕЛЕНИЕ ВИРТУАЛЬНЫХ РАЗМЕРОВ (landscape) ===== */
+function getVirtualSize(){
+  const vw=window.innerWidth, vh=window.innerHeight;
+  // Если портрет — меняем местами, т.к. #app повёрнут на 90°
+  if(vh>vw) return {w:vh, h:vw};
+  return {w:vw, h:vh};
+}
+
 function resize(){
   const oldW=W||window.innerWidth, oldH=H||window.innerHeight;
-  W=Math.max(240,window.innerWidth);
-  H=Math.max(240,window.innerHeight);
+  const v=getVirtualSize();
+  W=v.w; H=v.h;
   DPR=Math.min(window.devicePixelRatio||1,2);
 
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   cv.style.width=W+'px';      cv.style.height=H+'px';
   ctx.setTransform(DPR,0,0,DPR,0,0);
 
-  groundY = H - H*0.12;
+  // Подняли поле боя: земля на 27% от низа (было 12%)
+  groundY = H - H*0.27;
   figH    = H*0.25;
   figW    = figH*0.5;
 
@@ -840,6 +860,12 @@ function startGame(){
   controls.classList.remove('hidden');
   closeBtn.classList.remove('hidden');
   showBanner('FIGHT!',1500,false);
+  // Попытка зафиксировать landscape (Android)
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      screen.orientation.lock('landscape').catch(()=>{});
+    }
+  }catch(e){}
 }
 function restart(){
   initFight();
